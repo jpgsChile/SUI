@@ -1,0 +1,10 @@
+[package]
+name = "tthm - token de trazabilidad de habilidades"
+edition = "2024.beta" 
+# edition = "legacy" to use legacy (pre-2024) Move
+# license = ""           # e.g., "MIT", "GPL", "Apache 2.0"
+authors = ["Pablo Guzman Sanchez (pablo.guzman.sanchez@gmail.com)"]      # e.g., ["Joe Smith (joesmith@noemail.com)", "John Snow (johnsnow@noemail.com)"]
+
+[addresses]
+tthm = "0xA"
+
