@@ -43,7 +43,7 @@ module tthm::skill_tthm {
     }
 
     /// Credencial/NFT de habilidad (transferible insignia seteable)
-    public struct SkillBadge has key, store {
+    public struct skill_tthm has key, store {
         id: UID,
         skill: String, // habilidad
         level: u64, //etapa, nivel
@@ -73,6 +73,13 @@ module tthm::skill_tthm {
     public struct InstructorFeedback has drop, copy { operator: address, instructor: address, rating: u8, notes: String }
 
 
+    #[error]
+    const ADDRESS_INSTRUCTOR: String = "Falta ingresar el Address del instructor";
+    #[error]
+    const ADDRESS_OPERARIO: String = "Falta ingresar el Address del operario";
+    #[error]
+    const BADGES_EVIDENCIA: String = "Falta ingresar evidencia de la capacitación";
+
 
     /// Funciona que Asignamos el administrador quién crea los Instructores
     #[allow(lint(self_transfer))]
@@ -84,17 +91,19 @@ module tthm::skill_tthm {
         transfer::transfer(adminCap, ctx.sender());
     }   
 
-    /// Función que registra el instructor de algunas habilidades
+
+    /// Función que registra el instructores
     #[allow(lint(self_transfer))] 
-    public entry fun register_instructor(
+    public fun register_instructor(
         admin: &AdminCap,
         to: address,
         categoria: String,
-        grupo: u8,
-        ctx: &mut TxContext
+        grupo: u8,            
     ) {
         // admin solo se usa como autoridad
         let instructorCap = InstructorCap { id: object::new(ctx), owner: to, categoria, grupo };
+
+        assert!(sender==instructorCap.id,to, ADDRESS_INSTRUCTOR);
 
         transfer::transfer(instructorCap, to);
     }
@@ -111,13 +120,15 @@ module tthm::skill_tthm {
         grupo: u8,
         ctx: &mut TxContext
     ) {
-        let mut profile = OperatorProfile {id: object::new(ctx), owner: to, nombre_hash, rut_hash, cargo_actual, 
+        let profile = OperatorProfile {id: object::new(ctx), owner: to, nombre_hash, rut_hash, cargo_actual, 
             area, grupo};
+
+        assert!(sender==profile.id.to, ADDRESS_OPERARIO);
 
         transfer::transfer(profile, to);
     }
 
-/// Función para el Mint por Instructor hacia un Operador (elige etapa y área)
+/// Función para el Mint por Instructor hacia un Operador 
     public fun mint_badge_by_instructor(
         instructor: &InstructorCap,
         operator_addr: address,
@@ -130,7 +141,7 @@ module tthm::skill_tthm {
         issued_at_epoch: u64,
         ctx: &mut TxContext
     ) {
-        let badge = SkillBadge {
+        let badge = skill_tthm {
             id: object::new(ctx),
             skill,
             level,
@@ -143,7 +154,22 @@ module tthm::skill_tthm {
             issued_at_epoch
         };
 
+        assert!(sender==profile.id.evidence_hash, BADGES_EVIDENCIA);
+
         transfer::transfer(badge, operator_addr);
     }
 
+    // °°°°Futuras funciones //
+     
+     ///// Revocar una credencial (quema). Solo Instructor
+     //public fun revoke_badge
+    
+    ///// Registrar evaluación (teórica/práctica) del operador en una skill
+    //public fun record_evaluation
+    
+    ///// Feedback de Operador hacia Instructor (evalúa a tu instructor)
+    //public fun rate_instructor
+    
+    // Hook para impedir transferencia si es soulbound
+    //public fun before_transfer
 }

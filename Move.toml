@@ -6,5 +6,5 @@ edition = "2024.beta"
 authors = ["Pablo Guzman Sanchez (pablo.guzman.sanchez@gmail.com)"]      # e.g., ["Joe Smith (joesmith@noemail.com)", "John Snow (johnsnow@noemail.com)"]
 
 [addresses]
-tthm = "0xA"
+tthm = "0x0"
 
